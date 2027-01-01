@@ -4,3 +4,5 @@
 @media(min-width:761px){.mobile-brand{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .workspace-connect{font-size:12px;min-height:32px;padding:6px 10px}.checkout-box a.btn{text-decoration:none}.checkout-box .break{overflow-wrap:anywhere}.checkout-box .receipt-meta .break{white-space:normal}@media(max-width:440px){.workspace-connect{font-size:11px;max-width:117px;white-space:normal;text-align:center;line-height:1.2}.topright{gap:5px}.topright .profile{display:none}.mobile-brand .brand{font-size:20px;gap:4px}.mobile-brand .logo{width:31px;height:31px}}
+.heading-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.wallet-settings{margin-bottom:20px}.wallet-settings form{max-width:680px}.wallet-settings form label{display:block;margin:12px 0}.wallet-settings input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cdd8cf;border-radius:12px;font:inherit;color:#10231e;background:white}.wallet-settings .info-note{margin:12px 0}.wallet-saved{overflow-wrap:anywhere}.break{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:650px){.heading-actions{justify-content:flex-start;width:100%}}

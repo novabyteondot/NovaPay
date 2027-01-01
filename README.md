@@ -89,12 +89,12 @@ Built for the [NovaByte portfolio](https://novabyteondot.github.io/Novabyteondot
 
 NovaPay includes a TypeScript Edge Function and Postgres migration under `supabase/`. The hosted backend uses per-merchant authorization with Supabase Auth and a merchant allowlist. Only the service role may read or write the payment tables directly; public checkout routes expose only non-sensitive fields. No production payment mode is enabled by default.
 
-1. Apply `supabase/migrations/20270101123000_novapay.sql` to your dedicated project.
+1. Apply the migrations in `supabase/migrations/` to your dedicated project, in filename order.
 2. Deploy the `novapay` function with `verify_jwt=false`, because its health and invoice checkout routes are public. Merchant routes **independently validate Supabase Auth user JWTs and the merchant allowlist**.
 3. Create a confirmed Auth user using your own email in the Supabase dashboard and register their Auth user UUID in the merchant allowlist. Only grant access to the intended merchant. Do not enable broad public signup or direct table access.
 4. Set `NOVAPAY_FRONTEND_ORIGIN` to the exact domain serving the intended frontend. Configure `NOVAPAY_MODE=demo` initially; test mode is the default. The Supabase runtime provides its own database and authentication keys to the function; never expose service-role keys.
 5. Call `GET /functions/v1/novapay/health` to verify the database and mode. Use authenticated requests to `GET/POST /functions/v1/novapay/admin/invoices` and public invoice checkout at `GET /functions/v1/novapay/invoice/{uuid}`. Use the returned Solana Pay request with a locally generated QR. The check endpoint is `POST /functions/v1/novapay/invoice/{uuid}/check` and simulation exists only in demo mode.
-6. For devnet, configure `NOVAPAY_RECIPIENT` (public address), optionally `NOVAPAY_RPC_URL`, and `NOVAPAY_MODE=devnet`. Do not enable live until a real devnet payment and independent review validate the deployed integration.
+6. For devnet, save your public receiving address through the authenticated merchant Settings screen, optionally configure `NOVAPAY_RPC_URL`, and set `NOVAPAY_MODE=devnet`. Do not enable live until a real devnet payment and independent review validate the deployed integration.
 
 The existing Node.js frontend is for the Node server. A browser frontend consuming this alternative Edge API needs Supabase Auth and the separately configured public API base. The Edge Function does not serve HTML or collect user credentials.
 
@@ -114,4 +114,8 @@ This preserves the sandbox: create invoices, filter/search, share links, simulat
 
 ## GitHub Pages portfolio demo
 
-The repository root `index.html` and `assets/` contain the compiled React dashboard. Deploy the `main` branch from `/ (root)` in GitHub Pages. The public demo uses only local simulated invoices and links to the private workspace for merchant access. No public merchant or live payment flow is enabled. Rebuild in `web/` and copy `web/dist/` to the repository root to update the hosted demo.
+The repository root `index.html` and `assets/` contain the compiled React dashboard. Deploy the `main` branch from `/ (root)` in GitHub Pages. The public demo uses local simulated invoices and links to the private workspace for merchant access. Public UUID checkout links for connected invoices retrieve only the invoice's buyer-facing fields; admin API routes remain private. No public merchant or live payment flow is enabled. Rebuild in `web/` and copy `web/dist/` to the repository root to update the hosted demo.
+
+## Merchant receiving address and share links
+
+In Settings, save your public Solana receiving address. Connected merchants save their address with the authenticated API at `/admin/wallet`; new invoices use that address only when chain settlement is enabled, and existing destinations remain fixed. The public dashboard stores demo settings locally; it cannot configure real settlement. Click **Copy buyer link** to share an invoice. The merchant preview cannot process payment. The public buyer page retrieves connected invoice records using their unguessable UUID and displays only buyer-facing details; the merchant dashboard refreshes automatically. Browser-local demo invoices do not sync across devices. Real payments remain disabled.

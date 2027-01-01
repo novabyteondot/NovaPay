@@ -15,3 +15,6 @@ export const listInvoices=(token:string)=>request<{invoices:CloudInvoice[]}>('/a
 export const getInvoice=(id:string)=>request<{invoice:CloudInvoice}>('/invoice/'+id);
 export const createInvoice=(token:string,data:object)=>request<{invoice:CloudInvoice}>('/admin/invoices',token,{method:'POST',body:JSON.stringify(data)});
 export const checkInvoice=(id:string,action:'simulate'|'check')=>request<{invoice:CloudInvoice}>('/invoice/'+id+'/'+action,undefined,{method:'POST'});
+
+export const loadWallet=(token:string)=>request<{wallet_address:string|null}>('/admin/wallet',token);
+export const saveWallet=(token:string,wallet_address:string)=>request<{wallet_address:string}>('/admin/wallet',token,{method:'POST',body:JSON.stringify({wallet_address})});

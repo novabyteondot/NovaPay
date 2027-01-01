@@ -111,3 +111,7 @@ npm run build
 ```
 
 This preserves the sandbox: create invoices, filter/search, share links, simulate checkout and download demo receipts. Use **Connect workspace** for the optional approved Supabase merchant account. The public API key is browser-safe; merchant authentication and authorization are enforced on the server. The deployed origin is owner-private. Other connected frontend origins require configuring `NOVAPAY_FRONTEND_ORIGIN`. No real funds have been moved and card processing is not enabled.
+
+## GitHub Pages portfolio demo
+
+The repository root `index.html` and `assets/` contain the compiled React dashboard. Deploy the `main` branch from `/ (root)` in GitHub Pages. The public demo uses only local simulated invoices and links to the private workspace for merchant access. No public merchant or live payment flow is enabled. Rebuild in `web/` and copy `web/dist/` to the repository root to update the hosted demo.

@@ -97,3 +97,8 @@ NovaPay includes a TypeScript Edge Function and Postgres migration under `supaba
 6. For devnet, configure `NOVAPAY_RECIPIENT` (public address), optionally `NOVAPAY_RPC_URL`, and `NOVAPAY_MODE=devnet`. Do not enable live until a real devnet payment and independent review validate the deployed integration.
 
 The existing Node.js frontend is for the Node server. A browser frontend consuming this alternative Edge API needs Supabase Auth and the separately configured public API base. The Edge Function does not serve HTML or collect user credentials.
+
+
+## Original NovaPay dashboard (static frontend)
+
+The original responsive dashboard design is preserved in [`web/index.html`](web/index.html), with its associated CSS and JavaScript. It retains the browser-local sandbox and adds a **Connect workspace** option for the Supabase-backed merchant interface. The URL and publishable API key are intentionally public, while merchant access is checked by the backend. The configured origin is the private NovaPay demo; other origins require updating the Edge Function's `NOVAPAY_FRONTEND_ORIGIN` setting. The owner must create a confirmed Supabase Auth user and add that specific user UUID to `novapay_merchants` before connecting. The demo is not a real payment service.

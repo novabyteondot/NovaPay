@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10231e"><meta name="description" content="NovaPay — non-custodial Solana USDC payment requests and invoice tracking"><title>NovaPay · Invoices & checkout</title><link rel="stylesheet" href="/styles.css"></head>
+<body><div id="app" aria-live="polite">Loading NovaPay…</div><div class="toast" id="toast" role="status"></div>
+<dialog id="newInvoice"><form id="invoiceForm">
+<div class="dialog-head"><div><div class="eyebrow">NEW INVOICE</div><h2>Create a payment link</h2><p>Request an exact USDC payment.</p></div><button type="button" class="icon-btn" data-action="close">×</button></div>
+<label>Description<input name="title" required maxlength="90" placeholder="Website development"></label>
+<label>Client name (private to dashboard)<input name="client" maxlength="80" placeholder="Studio North"></label>
+<div class="fieldrow"><label>Amount (USDC)<input name="amount" required type="number" min="0.01" max="100000" step=".01" placeholder="150.00"></label><label>Due date (optional)<input name="due" type="date"></label></div>
+<div class="info-note" id="invoiceHelp">Funds move directly between wallets.</div>
+<div class="dialog-actions"><button class="btn secondary" type="button" data-action="close">Cancel</button><button class="btn primary" type="submit">Create invoice</button></div></form></dialog>
+<script src="/app.js" type="module"></script></body></html>

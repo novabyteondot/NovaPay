@@ -1,2 +1,86 @@
 # NovaPay
-Non-custodial USDC invoicing, Solana Pay checkout links and verified payment tracking.
+
+**A non-custodial stablecoin invoicing and payment-link application for freelancers.** Generate an immutable USDC invoice, share a customer checkout, and verify the corresponding finalized Solana transaction server-side. Money goes from the customer's wallet to the merchant's own wallet. No wallet seed, private key, custody, custom smart contract, or MoonPay account is required for the cryptocurrency checkout.
+
+> Portfolio project by NovaByte. The default mode is a simulation, not a live payment service. The devnet/mainnet integrations need deployment configuration and independent end-to-end testing before accepting real funds. Card payments are not implemented.
+
+## Features
+
+- Responsive merchant dashboard, invoice creation, search and filtering, payment history and settlement activity.
+- Private merchant login for configured deployments; public, unguessable invoice links without exposing client names.
+- Solana Pay transfer requests and QR codes for exact USDC amounts (devnet or mainnet, selected by server configuration).
+- Finalized transaction verification against the expected invoice reference, wallet, native USDC mint and exact amount. Server-controlled state, atomic settlement and a unique payment signature.
+- Downloadable receipts with transaction explorer links, and separate simulated receipts in demo mode.
+- Persistent SQLite database, no client-side payment authority, no secret keys in frontend.
+- Explicit mainnet gate, HTTPS requirement, secure session cookies, bounded request size, authentication attempt and RPC rate limiting.
+
+## Start locally
+
+Requirements: Node.js 24+ and npm.
+
+```sh
+npm ci
+cp .env.example .env
+npm start
+```
+
+Open http://localhost:3000 and create an invoice. The default local demo mode intentionally accepts simulated payments only. Click Checkout, simulate the payment and return to the dashboard to see its status. No real funds move.
+
+```sh
+npm test
+```
+
+The automated tests cover invoice creation, authentication, QR output, settlement deduplication, expected payment fields, and mode isolation. On-chain verification is tested with deterministic fixtures; no actual mainnet transaction has been executed.
+
+## Real test-token checkout (recommended before going live)
+
+Use a disposable Solana devnet wallet and devnet USDC. Configure the environment on the server, not in the browser:
+
+| Variable | Development value |
+|---|---|
+| PAYMENTS_MODE | devnet |
+| SOLANA_NETWORK | devnet |
+| SOLANA_RECIPIENT | Your **public** devnet wallet address |
+| SOLANA_RPC_URL | https://api.devnet.solana.com (default) |
+| ADMIN_PASSWORD | Strong unique password, minimum 24 characters |
+| PUBLIC_ORIGIN | Exact deployed HTTPS origin, or localhost for development |
+| HOST | 127.0.0.1 locally; 0.0.0.0 behind HTTPS proxy |
+| DATABASE_PATH | Persistent SQLite path, separate from any demo or live database |
+| ALLOW_MAINNET_PAYMENTS | false |
+
+Open the merchant dashboard, create a small invoice, and use a compatible Solana Pay wallet on the correct network to scan/open the request. Confirm the amount and merchant address shown in the wallet. Use **Check payment status** after finalization. The server checks the chain; the buyer can't mark a real payment paid. Test receipt, duplicate refresh, delayed confirmation, invalid amounts, and the correct network. The customer must use a Solana Pay-compatible wallet so the unique reference is included; address-only manual transfers are not automatically reconciled.
+
+## Mainnet deployment checklist
+
+Never use real funds until your devnet test is complete and a qualified reviewer has reviewed the payment and deployment configuration. Configure persistent storage and backups, HTTPS, a dedicated trusted Solana RPC with appropriate rate limits, a strong admin password, and your own receiving public address. Verify the recipient and USDC account in your wallet. Use a separate database from the test environment. The built-in verification gate rejects a wrong-network RPC endpoint.
+
+Once ready, the explicit production configuration is `PAYMENTS_MODE=live`, `SOLANA_NETWORK=mainnet-beta`, and `ALLOW_MAINNET_PAYMENTS=true`. Use an exact HTTPS `PUBLIC_ORIGIN`. The server does not sign or submit transactions. A buyer must approve a clear, fixed Solana Pay transfer in their own wallet. Native USDC is fixed by network; arbitrary token mints are not accepted.
+
+This is a single-merchant starter, not a multi-tenant payment platform and not a licensed financial service. It has not undergone an independent security audit. Actual settlement, merchant obligations, refunds, over/underpayments, expired invoices, and manual reconciliation must be addressed before commercial use. Public links expose description, amount and destination by design; avoid putting sensitive information in invoice descriptions.
+
+### Deployment
+
+NovaPay requires a small Node.js server with a durable volume. It is not a GitHub Pages-only app. A Dockerfile is included for deployments behind an HTTPS reverse proxy. Give the service a persistent writable data directory and supply the environment values using the hosting provider's secret manager. Never commit `.env` or payment credentials.
+
+### Card payments
+
+Not enabled. MoonPay Commerce offers provider-hosted checkout but requires eligibility, account onboarding, and approval; a regular MoonPay account alone does not enable live APIs. An integration would require merchant-approved API keys, a provider-hosted UI, server-owned charges, authenticated callbacks and a matching settlement record. The crypto path never stores card information or private keys.
+
+## Architecture
+
+```text
+Merchant dashboard → Node HTTP API → SQLite invoice/settlement store
+Customer checkout  → Solana Pay link / QR → Customer's wallet
+Server verification → trusted Solana RPC → finalized payment → receipt
+```
+
+- `public/` — responsive browser UI
+- `src/config.mjs` — closed-by-default environment configuration
+- `src/payment.mjs` — fixed-asset payment request and verification
+- `src/store.mjs` — SQLite invoice records and unique settlement signatures
+- `src/server.mjs` — APIs, session handling and static UI
+- `test/` — automated verification and HTTP tests
+
+References: [Solana Pay transfer requests](https://solana.com/developers/docs/tools/solana-pay/quickstart/transfer-requests), [Circle official USDC mints](https://developers.circle.com/stablecoins/usdc-contract-addresses), [Solana RPC getTransaction](https://solana.com/developers/docs/rpc/http/gettransaction).
+
+Built for the [NovaByte portfolio](https://novabyteondot.github.io/Novabyteondot/).

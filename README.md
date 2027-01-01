@@ -99,6 +99,15 @@ NovaPay includes a TypeScript Edge Function and Postgres migration under `supaba
 The existing Node.js frontend is for the Node server. A browser frontend consuming this alternative Edge API needs Supabase Auth and the separately configured public API base. The Edge Function does not serve HTML or collect user credentials.
 
 
-## Original NovaPay dashboard (static frontend)
+## React + TypeScript dashboard
 
-The original responsive dashboard design is preserved in [`web/index.html`](web/index.html), with its associated CSS and JavaScript. It retains the browser-local sandbox and adds a **Connect workspace** option for the Supabase-backed merchant interface. The URL and publishable API key are intentionally public, while merchant access is checked by the backend. The configured origin is the private NovaPay demo; other origins require updating the Edge Function's `NOVAPAY_FRONTEND_ORIGIN` setting. The owner must create a confirmed Supabase Auth user and add that specific user UUID to `novapay_merchants` before connecting. The demo is not a real payment service.
+The original green NovaPay dashboard is now implemented in React and TypeScript using Vite, with typed invoice models and a Supabase API client. The React version lives in `web/`; the earlier Node server remains a separate backend option.
+
+```sh
+cd web
+npm ci
+npm run dev
+npm run build
+```
+
+This preserves the sandbox: create invoices, filter/search, share links, simulate checkout and download demo receipts. Use **Connect workspace** for the optional approved Supabase merchant account. The public API key is browser-safe; merchant authentication and authorization are enforced on the server. The deployed origin is owner-private. Other connected frontend origins require configuring `NOVAPAY_FRONTEND_ORIGIN`. No real funds have been moved and card processing is not enabled.

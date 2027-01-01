@@ -84,3 +84,16 @@ Server verification → trusted Solana RPC → finalized payment → receipt
 References: [Solana Pay transfer requests](https://solana.com/developers/docs/tools/solana-pay/quickstart/transfer-requests), [Circle official USDC mints](https://developers.circle.com/stablecoins/usdc-contract-addresses), [Solana RPC getTransaction](https://solana.com/developers/docs/rpc/http/gettransaction).
 
 Built for the [NovaByte portfolio](https://novabyteondot.github.io/Novabyteondot/).
+
+## Supabase hosted backend (alternative deployment)
+
+NovaPay includes a TypeScript Edge Function and Postgres migration under `supabase/`. The hosted backend uses per-merchant authorization with Supabase Auth and a merchant allowlist. Only the service role may read or write the payment tables directly; public checkout routes expose only non-sensitive fields. No production payment mode is enabled by default.
+
+1. Apply `supabase/migrations/20270101123000_novapay.sql` to your dedicated project.
+2. Deploy the `novapay` function with `verify_jwt=false`, because its health and invoice checkout routes are public. Merchant routes **independently validate Supabase Auth user JWTs and the merchant allowlist**.
+3. Create a confirmed Auth user using your own email in the Supabase dashboard and register their Auth user UUID in the merchant allowlist. Only grant access to the intended merchant. Do not enable broad public signup or direct table access.
+4. Set `NOVAPAY_FRONTEND_ORIGIN` to the exact domain serving the intended frontend. Configure `NOVAPAY_MODE=demo` initially; test mode is the default. The Supabase runtime provides its own database and authentication keys to the function; never expose service-role keys.
+5. Call `GET /functions/v1/novapay/health` to verify the database and mode. Use authenticated requests to `GET/POST /functions/v1/novapay/admin/invoices` and public invoice checkout at `GET /functions/v1/novapay/invoice/{uuid}`. Use the returned Solana Pay request with a locally generated QR. The check endpoint is `POST /functions/v1/novapay/invoice/{uuid}/check` and simulation exists only in demo mode.
+6. For devnet, configure `NOVAPAY_RECIPIENT` (public address), optionally `NOVAPAY_RPC_URL`, and `NOVAPAY_MODE=devnet`. Do not enable live until a real devnet payment and independent review validate the deployed integration.
+
+The existing Node.js frontend is for the Node server. A browser frontend consuming this alternative Edge API needs Supabase Auth and the separately configured public API base. The Edge Function does not serve HTML or collect user credentials.
